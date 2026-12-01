@@ -207,25 +207,32 @@ main.story { max-width: none; padding: 0 0 64px; }
 .tile h3 { margin: 0 0 4px; font-size: 16px; }
 .tile p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
 
-/* ---------- 순서도: 단계 사이를 점이 지나간다 ---------- */
-.flow { position: relative; display: grid; gap: 20px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
-.flow > li { position: relative; margin: 0; display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; }
-.flow .dot { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 18px; background: var(--primary); color: var(--primary-ink); display: grid; place-items: center; }
-.flow .dot .ico { width: 26px; height: 26px; }
-.flow h3 { margin: 4px 0 2px; font-size: 16px; }
+/* ---------- 순서도 (12/01 개편): 단계마다 아이콘 대신 그 단계가 실제로 만드는 결과물 ---------- */
+.flow { position: relative; display: grid; gap: 22px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.flow > li { position: relative; margin: 0; display: grid; gap: 12px; align-content: start; }
+.flow h3 { margin: 0 0 2px; font-size: 16px; }
 .flow h3::before { counter-increment: step; content: counter(step) ". "; color: var(--primary-label); }
 .flow p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
-/* 좁은 화면: 단계마다 아래로 잇는 점선 (움직이는 점 없음) */
-.flow > li:not(:last-child)::before { content: ""; position: absolute; left: 27px; top: 60px; bottom: -18px; border-left: 2px dashed var(--stage-line); }
+.flow .art { position: relative; display: grid; gap: 6px; align-content: center; min-height: 104px; padding: 12px 14px; border-radius: 14px; background: var(--stage); font-size: 13px; line-height: 1.45; }
+.flow .art .cap { color: var(--muted); font-size: 11.5px; }
+.flow .art .ok { color: var(--good); font-weight: 700; }
+.a-url { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; }
+.a-url svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+.a-quote { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--surface); color: var(--text); font-size: 13.5px; }
+.a-quote mark { background: var(--primary); color: var(--primary-ink); border-radius: 3px; padding: 0 2px; }
+.a-calc { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--surface); font-variant-numeric: tabular-nums; }
+.a-calc span { color: var(--text-2); }
+.a-calc b { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+.a-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface); }
+.a-time b { white-space: nowrap; font-size: 22px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.a-time span { color: var(--text-2); font-size: 12.5px; }
 @media (min-width: 820px) {
-  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-  .flow > li { grid-template-columns: 1fr; }
-  .flow > li:not(:last-child)::before { display: none; }
-  /* 첫 칸 아이콘 가운데(28px) → 마지막 칸 아이콘 가운데(75% + 41.5px, 칸 사이 18px 기준) */
-  .flow::before { content: ""; position: absolute; left: 28px; right: calc(25% - 41.5px); top: 27px; border-top: 2px dashed var(--stage-line); }
-  .flow::after { content: ""; position: absolute; z-index: 2; left: 22px; top: 22px; width: 12px; height: 12px; border-radius: 50%; background: var(--pop); box-shadow: 0 0 0 4px rgb(255 111 77 / .2); animation: flow-h 6s ease-in-out infinite; }
+  .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 12px 22px; }
+  /* 결과물 칸 높이와 제목 줄을 네 단계가 같게 (subgrid) */
+  .flow > li { grid-row: span 2; grid-template-rows: subgrid; gap: 12px; }
+  /* 단계 사이: 결과물 칸 오른쪽에 작은 화살표 */
+  .flow > li:not(:last-child) .art::after { content: ""; position: absolute; right: -16px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--primary-label); border-right: 2px solid var(--primary-label); transform: translateY(-50%) rotate(45deg); }
 }
-@keyframes flow-h { 0% { left: 22px; opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { left: calc(75% + 35.5px); opacity: 0; } }
 .more { margin: 22px 0 0; border: 1px solid var(--line); border-radius: 16px; padding: 0 18px; }
 .more summary { cursor: pointer; padding: 14px 0; font-weight: 800; list-style-position: inside; }
 .more[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
