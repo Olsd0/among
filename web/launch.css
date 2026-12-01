@@ -224,3 +224,17 @@ header.top :focus-visible { outline-color: var(--hd-ink); }
 
 /* 11/22 점검표 7: 핫딜 넘김 버튼 36px → 40px */
 .rail-controls button { width: 40px; height: 40px; }
+
+/* 12/01 디자인 다듬기 2: 넓은 화면(960px~) 첫 화면 — 첫 방문 '내 조건' 질문을 소개 상자 오른쪽에 나란히.
+   세로로 쌓이던 두 상자가 한 줄이 되어 오늘의 핫딜이 약 150px 위로 올라온다. 질문이 없으면(설정함·닫음) 소개 상자만 전체 폭 그대로.
+   안내 줄(.notice)은 항상 아래 전체 폭. 휴대폰·태블릿은 그대로. */
+@media (min-width: 960px) {
+  .lead-block:has(> .me.flow:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 0 14px; align-items: stretch; }
+  .lead-block:has(> .me.flow:not([hidden])) > * { grid-column: 1 / -1; }
+  .lead-block:has(> .me.flow:not([hidden])) > .hero { grid-column: 1; grid-row: 1; }
+  .lead-block > .me.flow:not([hidden]) { grid-column: 2; grid-row: 1; margin: 0; align-content: center; gap: 14px 8px; padding: 24px 22px 24px 26px; border-radius: 22px; }
+  .lead-block > .me.flow .me-q { gap: 4px; }
+  .lead-block > .me.flow .me-q b { font-size: 20px; letter-spacing: -.035em; }
+  .lead-block > .me.flow .me-opts .chip-btn { height: 48px; }
+  .lead-block > .me.flow .me-opts.pays { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
