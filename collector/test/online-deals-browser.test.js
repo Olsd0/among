@@ -113,7 +113,8 @@ test('online trial loads only on entry and returning restores coupon search, fil
   await page.locator('#searchBtn').click();
   await page.locator('#q').fill('고른 메뉴');
   const beforeIds = await page.locator('#list .card').evaluateAll(nodes => nodes.map(n => n.id));
-  assert.equal(beforeIds.length, 18);
+  assert.equal(beforeIds.length, 15, '12/01부터 처음 15개만 + 혜택 더 보기');
+  assert.match(await page.locator('#summary').innerText(), /18개/);
   const beforeSummary = await page.locator('#summary').innerText();
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
   const beforeScroll = await page.evaluate(() => window.scrollY);

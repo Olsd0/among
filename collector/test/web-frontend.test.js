@@ -339,9 +339,12 @@ test('120개 혜택의 첫 표시와 검색이 모바일 화면에서 동작한�
   page.on('pageerror', (e) => errors.push(e.message));
   const started = performance.now();
   await page.goto(`${site.base}/index.html`, { waitUntil: 'domcontentloaded' });
-  await page.locator('#card-119').waitFor();
+  await page.locator('#card-0').waitFor();
   const elapsed = Math.round(performance.now() - started);
-  assert.equal(await page.locator('#list .card').count(), 120);
+  // 12/01: 처음 15개만 그리고 나머지는 '혜택 더 보기'
+  assert.equal(await page.locator('#list .card').count(), 15);
+  assert.match(await page.locator('#summary').innerText(), /120개/);
+  assert.match(await page.locator('.more-count').innerText(), /15 \/ 120개/);
   await page.getByRole('button', { name: '메뉴 검색' }).click();
   await page.getByRole('searchbox', { name: '메뉴·브랜드 검색' }).fill('혜택 113');
   assert.equal(await page.locator('#list .card').count(), 1);

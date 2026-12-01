@@ -107,6 +107,7 @@ const state = {
   checkingNetwork: false,
   loadFailed: false,
   open: new Set(),
+  listKey: '', listLimit: 15, revealId: '',   // 쿠폰 목록 더 보기 (12/01)
   syncing: false,
   nutrition: null,          // { items, updated_at } — 처음 상세를 열 때 불러옴
   nutritionLoading: null,
@@ -1284,6 +1285,8 @@ function conditionSummary() {
   ].filter(Boolean);
 }
 
+const LIST_PAGE = 15;
+const listKey = () => JSON.stringify([state.view, state.brand, state.q, state.category, state.kind, state.menu, state.sort, state.quick, state.filters, state.profile]);
 function render() {
   renderViewNav();
   const onlineView = state.view === 'onlineDeals';
@@ -1373,7 +1376,19 @@ function render() {
       ? `<div class="empty"><b>조건에 맞는 혜택이 없어요</b>${anyQuick || state.kind ? '위 아이콘이나 빠른 필터를 꺼 보세요.' : '필터나 검색어를 바꿔 보세요.'}${anyQuick || state.kind ? '<br><button class="chip-btn" data-clear-quick>조건 모두 끄기</button>' : ''}</div>`
       : `<div class="empty"><b>${esc(state.category)} 혜택은 준비 중이에요</b>브랜드를 차례로 늘려가고 있어요.</div>`);
   } else {
-    setHTML(list, shown.map((c) => card(c, today)).join(''));
+    // 12/01 대표 "쿠폰이 너무 많으면 어느 정도만 보이고 더보기 — 화면에 전체가 나와 스크롤이 너무 길다":
+    // 처음엔 LIST_PAGE개만, '혜택 더 보기'로 LIST_PAGE개씩. 보는 조건(탭·브랜드·검색·분류·필터·정렬)이 바뀌면 처음 개수로.
+    // 공유 링크·핫딜에서 이동한 혜택(state.revealId)이 뒤쪽에 있으면 그 혜택까지 펼쳐 둔다.
+    const key = listKey();
+    if (key !== state.listKey) { state.listKey = key; state.listLimit = LIST_PAGE; }
+    if (state.revealId) {
+      const at = shown.findIndex((c) => c.id === state.revealId);
+      if (at >= state.listLimit) state.listLimit = Math.ceil((at + 1) / LIST_PAGE) * LIST_PAGE;
+      state.revealId = '';
+    }
+    const page = shown.slice(0, state.listLimit);
+    const rest = shown.length - page.length;
+    setHTML(list, page.map((c) => card(c, today)).join('') + (rest ? `<div class="more-coupons"><button type="button" class="more-btn" data-more-coupons>혜택 ${Math.min(LIST_PAGE, rest)}개 더 보기${ICON.down}</button><span class="more-count">${page.length} / ${shown.length}개</span></div>` : ''));
   }
   $('#lastChecked').textContent = fmtChecked(state.meta.last_checked_at) ? `매일 공식 페이지 확인을 시도해요 · 마지막 수집 ${fmtChecked(state.meta.last_checked_at)}` : '';
   $('#freshLine').textContent = fmtChecked(state.meta.last_checked_at) ? `${fmtChecked(state.meta.last_checked_at)} 확인` : '';
@@ -1567,6 +1582,7 @@ function jumpTo(id) {
   state.q = ''; $('#q').value = '';
   Object.keys(state.quick).forEach((k) => { state.quick[k] = false; });
   state.open.add(id);
+  state.revealId = id;
   render();
   loadNutrition().then(() => { const box = document.querySelector(`[data-nut="${CSS.escape(id)}"]`); if (box) box.innerHTML = nutritionBlock(c); });
   const el = document.getElementById(`card-${id}`);
@@ -1671,6 +1687,14 @@ $('#quick').addEventListener('click', (e) => {
 
 $('#list').addEventListener('click', async (e) => {
   if (e.target.closest('[data-retry]')) { retryLoad(); return; }
+  if (e.target.closest('[data-more-coupons]')) {
+    const from = state.listLimit;
+    state.listLimit += LIST_PAGE;
+    render();
+    // 새로 나온 첫 혜택으로 키보드 초점을 옮긴다(화면은 그대로 — 버튼 자리에 이어서 보임)
+    $('#list').querySelectorAll('.card')[from]?.querySelector('button, a')?.focus({ preventScroll: true });
+    return;
+  }
   const sug = e.target.closest('[data-suggest]');
   if (sug) { $('#q').value = sug.dataset.suggest; state.q = sug.dataset.suggest; render(); return; }
   const brand = e.target.closest('[data-brand-open]');

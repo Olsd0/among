@@ -237,3 +237,40 @@ test('핫딜·공지 사진은 칸을 빈 공간 없이 채운다 — 넓은 배
     assert.match(await page.locator('#newsBody .news-hero').getAttribute('class'), /fitted/);
   }
 });
+
+test('쿠폰이 많으면 15개만 보이고 \'혜택 더 보기\'로 15개씩 — 공유 링크로 연 뒤쪽 혜택은 그 자리까지 펼침 (12/01)', { timeout: 30000 }, async (t) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  t.after(() => context.close());
+  const many = Array.from({ length: 40 }, (_, i) => ({ ...base, id: 'm' + i, brand: '테스트버거', menu: '메뉴 ' + i, discount_type: 'amount', discount_value: 1000,
+    regular_price: 6000, coupon_price: 5000, start_date: kst(-1), end_date: kst(2 + i), source_url: 'https://t.test/e/' + i }));
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === site.base) return route.continue();
+    if (url.hostname === 'script.google.com') {
+      const json = url.searchParams.get('action') === 'coupons' ? { ok: true, coupons: many, news: [], last_checked_at: now } : { ok: true, state: 'idle', last_checked_at: now };
+      return route.fulfill({ status: 200, json, headers: { 'access-control-allow-origin': '*' } });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(site.base + '/index.html');
+  await page.waitForSelector('#list .card');
+  assert.equal(await page.locator('#list .card').count(), 15);
+  assert.match(await page.locator('#summary').innerText(), /40개/, '요약은 전체 개수');
+  const more = page.locator('[data-more-coupons]');
+  assert.match(await more.innerText(), /혜택 15개 더 보기/);
+  assert.match(await page.locator('.more-count').innerText(), /15 \/ 40개/);
+  await more.click();
+  assert.equal(await page.locator('#list .card').count(), 30);
+  assert.ok(await page.evaluate(() => document.activeElement?.closest('.card') === document.querySelectorAll('#list .card')[15]), '새로 나온 첫 혜택으로 초점');
+  await more.click();
+  assert.equal(await page.locator('#list .card').count(), 40);
+  assert.equal(await more.count(), 0, '다 보이면 버튼 없음');
+  // 정렬을 바꾸면 처음 15개로
+  await page.selectOption('#sortSel', 'price');
+  assert.equal(await page.locator('#list .card').count(), 15);
+  // 공유 링크(?c=)로 뒤쪽 혜택을 열면 그 혜택까지 보인다
+  await page.goto(site.base + '/index.html?c=m33');
+  await page.waitForSelector('#card-m33');
+  assert.ok(await page.locator('#list .card').count() >= 34);
+});
