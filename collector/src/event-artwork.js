@@ -11,6 +11,13 @@ export const DEFAULT_ARTWORK_FEEDS = [
   'https://www.smdnewsroom.co.kr/feed/',
   'https://api.newswire.co.kr/rss/industry/916',
   'https://api.newswire.co.kr/rss/industry/912',
+  // 12/01 mode=images only=feeds(run 46597031705)에서 robots.txt 허용·읽기 확인. 뉴시스 기사에서 '○○ 제공' 사진 실제 확인.
+  // 못 쓰는 곳: 연합뉴스·매일경제·조선비즈·여성소비자신문(robots.txt 금지), 인사이트(주소 없음), 이뉴스투데이·식품외식경제·식품저널(글 0)
+  'https://www.newsis.com/RSS/industry.xml', 'https://www.newsis.com/RSS/economy.xml', 'https://rss.mt.co.kr/mt_news.xml',
+  'https://www.cstimes.com/rss/allArticle.xml', 'https://www.thinkfood.co.kr/rss/allArticle.xml', 'https://www.newsworks.co.kr/rss/allArticle.xml',
+  'https://www.hankyung.com/feed/economy', 'https://biz.heraldcorp.com/rss/google/economy', 'https://www.fnnews.com/rss/r20/fn_realnews_all.xml',
+  'https://rss.etoday.co.kr/eto/etoday_news_all.xml', 'https://www.econovill.com/rss/allArticle.xml', 'https://rss.donga.com/economy.xml',
+  'https://www.sisajournal-e.com/rss/allArticle.xml',
 ];
 // 12/01 대표 "수집 안 되면 관련 기사에서라도 이미지": 브랜드 보도자료 사진을 싣는 신문사의 공개 RSS 후보.
 // 실제로 읽히는지·robots.txt가 허용하는지·사진 출처('○○ 제공')가 붙는지는 collect.yml mode=images only=feeds 로 확인한 것만 DEFAULT에 넣는다.

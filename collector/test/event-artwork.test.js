@@ -152,7 +152,10 @@ test('enforces request, item, and total time budgets without failing the collect
   assert.equal(result.summary.checked, 2); assert.equal(f.calls.length, 1);
   const none = await resolveEventArtwork([base], { ...f.options, budgetMs: 0 });
   assert.equal(none.summary.requests, 0); assert.equal(none.news[0].image_url, '');
-  assert.equal(DEFAULT_ARTWORK_FEEDS.length, 3);
+  // 12/01: 보도자료실 3곳 + robots.txt·읽기를 확인한 신문사 RSS 13곳 (한 번에 최대 16곳)
+  assert.equal(DEFAULT_ARTWORK_FEEDS.length, 16);
+  assert.ok(DEFAULT_ARTWORK_FEEDS.every((u) => u.startsWith('https://')) && new Set(DEFAULT_ARTWORK_FEEDS).size === 16);
+  assert.ok(!DEFAULT_ARTWORK_FEEDS.some((u) => /yna\.co\.kr|mk\.co\.kr|biz\.chosun\.com|wsobi\.com/.test(u)), 'robots.txt가 막은 곳은 넣지 않음');
 });
 
 test('신문사 RSS는 공지 제목 낱말이 겹치는 기사만 읽는다 — 같은 브랜드의 다른 기사(실적 등)는 건너뜀 (12/01)', async () => {
