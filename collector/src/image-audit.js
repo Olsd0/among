@@ -8,6 +8,7 @@
 //   AUDIT='menu=https://brand.kr/menu,https://other.kr/menu' node src/image-audit.js
 import { openBrowser, renderPage } from './fetch.js';
 import { noticePhoto } from './notice-images.js';
+import { probeArtworkFeeds, DEFAULT_ARTWORK_FEEDS, CANDIDATE_ARTWORK_FEEDS } from './event-artwork.js';
 
 const input = String(process.env.AUDIT || '').trim();
 const gh = !!process.env.GITHUB_ACTIONS;
@@ -27,7 +28,22 @@ async function page(url) {
 }
 
 try {
-  if (input.startsWith('menu=')) {
+  if (input === 'feeds' || input.startsWith('feeds=')) {
+    // 12/01: 기사 사진 출처 점검 — RSS가 읽히는지(robots.txt 포함), 우리 브랜드 기사가 있는지, 그 기사에 '○○ 제공' 사진이 붙는지
+    const feeds = input.startsWith('feeds=') ? input.slice(6).split(',').map((s) => s.trim()).filter(Boolean) : [...DEFAULT_ARTWORK_FEEDS, ...CANDIDATE_ARTWORK_FEEDS];
+    let brands = [];
+    if (process.env.APPS_SCRIPT_URL) {
+      const d = await (await fetch(`${process.env.APPS_SCRIPT_URL}?action=coupons&t=${Date.now()}`)).json();
+      brands = [...new Set([...(d.coupons || []), ...(d.news || [])].map((x) => x.brand).filter(Boolean))];
+    }
+    if (!brands.length) brands = ['파파이스', '버거킹', '맥도날드', 'KFC', '교촌치킨', 'BBQ', '도미노피자', '피자헛', '파파존스', '스타벅스', '배스킨라빈스', '파리바게뜨', '메가MGC커피', '이디야', '빽다방'];
+    const rows = await probeArtworkFeeds(feeds, brands);
+    for (const r of rows) {
+      const host = (() => { try { return new URL(r.feed).host; } catch { return r.feed; } })();
+      note(`기사 RSS ${host} ${r.ok ? `· 글 ${r.items} · 브랜드 기사 ${r.brandItems.length}` : '· 못 읽음'}`,
+        r.ok ? [r.feed, ...r.brandItems.map((t) => '- ' + t), ...r.articles.map((t) => '→ ' + t)] : [r.feed, `이유: ${r.error}`]);
+    }
+  } else if (input.startsWith('menu=')) {
     for (const url of input.slice(5).split(',').map((s) => s.trim()).filter(Boolean)) {
       const p = await page(url);
       if (p.error) { note(`메뉴 ${url}`, [`열지 못함: ${p.error}`]); continue; }

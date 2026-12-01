@@ -154,3 +154,25 @@ test('enforces request, item, and total time budgets without failing the collect
   assert.equal(none.summary.requests, 0); assert.equal(none.news[0].image_url, '');
   assert.equal(DEFAULT_ARTWORK_FEEDS.length, 3);
 });
+
+test('신문사 RSS는 공지 제목 낱말이 겹치는 기사만 읽는다 — 같은 브랜드의 다른 기사(실적 등)는 건너뜀 (12/01)', async () => {
+  const news = 'https://news.example/rss';
+  const other = 'https://news.example/article/1';
+  const match = 'https://news.example/article/2';
+  const f = fixture({ feed: false, routes: {
+    [news]: { mime: 'application/rss+xml', text: `<rss><channel>
+      <item><title>쉐이크쉑, 3분기 실적 발표</title><link>${other}</link><pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate></item>
+      <item><title>쉐이크쉑, 스모크쉑 버거 출시</title><link>${match}</link><pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate></item>
+    </channel></rss>` },
+    [match]: { mime: 'text/html', text: article({ title: '쉐이크쉑, 스모크쉑 버거 출시' }) },
+  } });
+  const item = { ...base, title: '스모크쉑 버거 출시 기념 쿠폰' };
+  const result = await resolveEventArtwork([item], { ...f.options, feeds: [news] });
+  assert.equal(result.summary.filled, 1);
+  assert.ok(f.calls.includes(match) && !f.calls.includes(other), '실적 기사는 읽지 않음');
+  assert.equal(decodeArtworkUrl(result.news[0].image_url).meta.source, match);
+  // 제목 낱말이 하나도 안 겹치면 신문사 기사는 쓰지 않는다
+  const g = fixture({ feed: false, routes: { [news]: { mime: 'application/rss+xml', text: `<rss><channel><item><title>쉐이크쉑, 3분기 실적 발표</title><link>${other}</link></item></channel></rss>` } } });
+  assert.equal((await resolveEventArtwork([item], { ...g.options, feeds: [news] })).summary.filled, 0);
+  assert.ok(!g.calls.includes(other));
+});

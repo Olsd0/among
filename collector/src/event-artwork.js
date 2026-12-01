@@ -12,6 +12,21 @@ export const DEFAULT_ARTWORK_FEEDS = [
   'https://api.newswire.co.kr/rss/industry/916',
   'https://api.newswire.co.kr/rss/industry/912',
 ];
+// 12/01 대표 "수집 안 되면 관련 기사에서라도 이미지": 브랜드 보도자료 사진을 싣는 신문사의 공개 RSS 후보.
+// 실제로 읽히는지·robots.txt가 허용하는지·사진 출처('○○ 제공')가 붙는지는 collect.yml mode=images only=feeds 로 확인한 것만 DEFAULT에 넣는다.
+export const CANDIDATE_ARTWORK_FEEDS = [
+  'https://www.yna.co.kr/rss/economy.xml', 'https://www.yna.co.kr/rss/industry.xml',
+  'https://www.newsis.com/RSS/economy.xml', 'https://www.newsis.com/RSS/industry.xml',
+  'https://rss.mt.co.kr/mt_news.xml', 'https://www.hankyung.com/feed/economy', 'https://www.mk.co.kr/rss/50300009/',
+  'https://biz.heraldcorp.com/rss/google/economy', 'https://www.fnnews.com/rss/r20/fn_realnews_all.xml',
+  'https://rss.etoday.co.kr/eto/etoday_news_all.xml', 'https://rss.donga.com/economy.xml',
+  'https://biz.chosun.com/arc/outboundfeeds/rss/category/distribution/?outputType=xml',
+  'https://www.insight.co.kr/rss', 'https://www.cstimes.com/rss/allArticle.xml', 'https://www.wsobi.com/rss/allArticle.xml',
+  'https://www.econovill.com/rss/allArticle.xml', 'https://www.enewstoday.co.kr/rss/allArticle.xml', 'https://www.newsworks.co.kr/rss/allArticle.xml',
+  'https://www.thinkfood.co.kr/rss/allArticle.xml', 'https://www.foodbank.co.kr/rss/allArticle.xml', 'https://www.foodnews.co.kr/rss/allArticle.xml',
+  'https://www.sisajournal-e.com/rss/allArticle.xml', 'https://www.mhns.co.kr/rss/allArticle.xml',
+];
+export const MAX_ARTWORK_FEEDS = 16;
 const PRESSROOMS = new Set(['smdnewsroom.co.kr', 'www.smdnewsroom.co.kr', 'www.newswire.co.kr', 'newswire.co.kr']);
 const DAY = 86400000;
 const compact = s => String(s || '').toLowerCase().replace(/[^a-z0-9가-힣]/g, '');
@@ -21,6 +36,14 @@ function brandWords(brand) {
   return [...new Set([word, ...(ALIASES.find(g => g.map(compact).includes(word)) || []).map(compact)])].filter(Boolean);
 }
 const hasBrand = (text, brand) => brandWords(brand).some(w => compact(text).includes(w));
+// 12/01: 신문사 RSS까지 넓히면 같은 브랜드의 다른 기사가 많다 → 공지 제목의 낱말(메뉴·금액)이 기사 제목에 있는 것부터 읽는다.
+const GENERIC = new Set(['행사', '이벤트', '할인', '특가', '쿠폰', '혜택', '프로모션', '진행', '단독', '한정', '출시', '기념', '전용', '고객', '매장', '이상', '구매', '주문']);
+function keyWords(item) {
+  const brand = brandWords(item.brand);
+  return [...new Set(`${item.title || ''} ${item.discount_label || ''}`.split(/[\s·/()\[\]'"‘’“”!?~:]+/).map(compact)
+    .filter(w => w.length >= 2 && !GENERIC.has(w) && !brand.some(b => b.includes(w) || w.includes(b))))];
+}
+const relevance = (text, item) => { const t = compact(text); return keyWords(item).filter(w => t.includes(w)).length; };
 function entities(s) {
   return String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&#(x[0-9a-f]+|\d+);/gi, (_, n) => { const cp = parseInt(n[0].toLowerCase() === 'x' ? n.slice(1) : n, n[0].toLowerCase() === 'x' ? 16 : 10); return cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : ''; })
@@ -233,7 +256,7 @@ export async function resolveEventArtwork(news, options = {}) {
   const deadline = Date.now() + Math.max(0, Math.min(60000, options.budgetMs ?? 60000));
   const summary = { checked: 0, filled: 0, reused: 0, preserved: 0, requests: 0, feedsRead: 0, articlesRead: 0, searchConnected: Boolean(press?.connected && press.search), missing: [], errors: [] };
   const result = news.map(n => ({ ...n }));
-  const read = createReader({ fetchImpl, lookup, robotsCheck, maxRequests: Math.min(64, options.maxRequests ?? 48), timeoutMs: Math.min(15000, options.timeoutMs ?? 7000), deadline, summary });
+  const read = createReader({ fetchImpl, lookup, robotsCheck, maxRequests: Math.min(64, options.maxRequests ?? 64), timeoutMs: Math.min(15000, options.timeoutMs ?? 7000), deadline, summary });
   const failures = (stage, error) => { if (summary.errors.length < 12) summary.errors.push({ stage, reason: /^[a-z_]+$/.test(error?.message || '') ? error.message : 'request_failed' }); };
   const targets = [];
   for (let i = 0; i < result.length; i++) {
@@ -248,7 +271,7 @@ export async function resolveEventArtwork(news, options = {}) {
   }
   if (!targets.length || !maxArticles) return { news: result, summary };
   const entries = [];
-  for (const url of feeds.slice(0, 3)) {
+  for (const url of feeds.slice(0, MAX_ARTWORK_FEEDS)) {
     if (Date.now() >= deadline) break;
     try { const feed = await read(url, 'text'); entries.push(...feedEntries(feed.text, feed.url)); summary.feedsRead++; }
     catch (error) { failures('feed', error); }
@@ -261,7 +284,7 @@ export async function resolveEventArtwork(news, options = {}) {
       for (const link of (page.links || []).slice(0, 10)) {
         const url = typeof link === 'string' ? link : link.href;
         const text = typeof link === 'string' ? page.title : link.text;
-        if (url && hasBrand(text, item.brand)) candidates.push({ url, text, published: '' });
+        if (url && hasBrand(text, item.brand)) candidates.push({ url, text, published: '', fromPage: true });
       }
     }
     if (summary.searchConnected) {
@@ -275,10 +298,14 @@ export async function resolveEventArtwork(news, options = {}) {
       } catch (error) { failures('search', error); }
       finally { clearTimeout(timer); }
     }
+    // 보도자료실·공식 페이지 링크는 브랜드만 맞아도, 신문사 RSS·검색 결과는 공지 제목 낱말이 하나 이상 같은 기사만 — 많이 겹치는 것부터
     candidates = [...new Map(candidates.filter(e => {
       const published = Date.parse(e?.published || '');
       return e?.url && hasBrand(e.text || e.title, item.brand) && (!Number.isFinite(published) || published <= now.getTime() + DAY && now.getTime() - published <= 45 * DAY);
-    }).map(e => [e.url, e])).values()].slice(0, maxArticles);
+    }).map(e => [e.url, e])).values()].map(e => {
+      let room = false; try { room = PRESSROOMS.has(new URL(e.url).hostname); } catch { /* unsafe url filtered later */ }
+      return { ...e, score: relevance(e.text || e.title, item), trusted: room || e.fromPage };
+    }).filter(e => e.trusted || e.score >= 1).sort((a, b) => b.score - a.score).slice(0, maxArticles);
     let found = false;
     for (const entry of candidates) {
       try {
@@ -293,4 +320,33 @@ export async function resolveEventArtwork(news, options = {}) {
     if (!found) summary.missing.push(item.id);
   }
   return { news: result, summary };
+}
+
+/** 점검용 (image-audit.js AUDIT=feeds): RSS가 읽히는지·우리 브랜드 기사가 있는지·그 기사에서 브랜드 제공 사진을 찾는지. 시트에 쓰지 않는다. */
+export async function probeArtworkFeeds(feeds, brands, options = {}) {
+  const now = options.now instanceof Date ? options.now : new Date();
+  const summary = { requests: 0 };
+  const read = createReader({ fetchImpl: options.fetchImpl, lookup: options.lookup || dnsLookup, robotsCheck: options.robotsCheck || robotsAllows,
+    maxRequests: 400, timeoutMs: 10000, deadline: Date.now() + (options.budgetMs ?? 240000), summary });
+  const out = [];
+  for (const url of feeds) {
+    const row = { feed: url, ok: false, items: 0, brandItems: [], articles: [] };
+    try {
+      const feed = await read(url, 'text');
+      const entries = feedEntries(feed.text, feed.url);
+      row.ok = true; row.items = entries.length;
+      const hits = entries.filter(e => brands.some(b => hasBrand(e.text, b)));
+      row.brandItems = hits.slice(0, 6).map(e => e.text.slice(0, 70));
+      for (const e of hits.slice(0, 3)) {
+        const brand = brands.find(b => hasBrand(e.text, b));
+        try {
+          const a = await read(e.url, 'text');
+          const c = articleCandidate(a.text, a.url, { brand, title: e.text }, e, now, 45);
+          row.articles.push(`${brand}: ${c ? '사진 있음 (' + c.credit.slice(0, 30) + ')' : '브랜드 제공 사진 못 찾음'}`);
+        } catch (error) { row.articles.push(`${brand}: ${error.message}`); }
+      }
+    } catch (error) { row.error = error.message; }
+    out.push(row);
+  }
+  return out;
 }
