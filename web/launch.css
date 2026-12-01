@@ -238,3 +238,7 @@ header.top :focus-visible { outline-color: var(--hd-ink); }
   .lead-block > .me.flow .me-opts .chip-btn { height: 48px; }
   .lead-block > .me.flow .me-opts.pays { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
+
+/* 12/01 디자인 다듬기 5: 핫딜 넘김·자동 넘김 버튼을 글자 기호(‹ › ❚❚ ▶) 대신 다른 아이콘과 같은 선 굵기의 그림으로 */
+.rail-controls button svg { display: block; }
+#hotAuto[aria-pressed="true"] .i-play, #hotAuto[aria-pressed="false"] .i-pause { display: none; }

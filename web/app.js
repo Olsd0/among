@@ -1536,7 +1536,7 @@ function syncHotAutoButton() {
   b.hidden = reducedMotion();
   b.setAttribute('aria-pressed', String(running));
   b.setAttribute('aria-label', running ? '핫딜 자동 넘김 멈추기' : '핫딜 자동 넘김 켜기');
-  b.textContent = running ? '❚❚' : '▶';
+  // 12/01: 글자 기호(❚❚ ▶) 대신 그림 아이콘 — 보이는 아이콘은 aria-pressed로 CSS가 고른다
 }
 function hotAutoTick() {
   if (hotAuto.off || reducedMotion() || document.hidden || !hotAuto.visible || hotAuto.hover || hotAuto.focus) return;
