@@ -204,10 +204,8 @@ main.story { max-width: none; padding: 0 0 64px; }
 /* 작은 기능 타일 */
 .tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 40px; }
 .tile { border-radius: 20px; background: var(--surface-2); padding: 18px; }
-.tile .badge { width: 42px; height: 42px; border-radius: 13px; background: var(--primary-soft); color: var(--primary-label); display: grid; place-items: center; margin-bottom: 12px; }
 .tile h3 { margin: 0 0 4px; font-size: 16px; }
 .tile p { margin: 0; color: var(--text-2); font-size: 14.5px; line-height: 1.6; }
-@media (max-width: 600px) { .tile { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; } .tile .badge { grid-row: span 2; margin: 0; } }
 
 /* ---------- 순서도: 단계 사이를 점이 지나간다 ---------- */
 .flow { position: relative; display: grid; gap: 20px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: step; }
@@ -340,3 +338,25 @@ main.guide { max-width: 760px; }
 
 /* 12/01 디자인 다듬기 3: 소개 페이지 작은 제목(타일·수집 단계·고르는 순서) 16px/700 → 18px/800 — 본문 14.5px와 크기 차이가 분명하게 */
 .tile h3, .flow h3, .steps4 h3 { font-size: 18px; font-weight: 800; letter-spacing: -.025em; line-height: 1.35; }
+
+/* 12/01 소개 개편 1: 영양정보·구독·정보가 달라요 타일 — 아이콘 대신 실제 화면 조각(홈 화면과 같은 모양) */
+.tile { display: flex; flex-direction: column; }
+.tile .peek { display: grid; gap: 8px; align-content: center; min-height: 92px; margin-bottom: 14px; padding: 12px; border-radius: 14px; background: var(--stage); }
+@media (min-width: 601px) { .tile .peek { min-height: 118px; } } /* 나란히 놓일 때 세 타일의 제목 높이를 맞춤 */
+.tile .pk-src { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+.pk-nut { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pk-nut div { padding: 7px 4px; border-radius: 10px; background: var(--surface); text-align: center; }
+.pk-nut b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pk-nut b small { margin-left: 1px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.pk-nut span { font-size: 11.5px; color: var(--muted); }
+.pk-brand { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: var(--surface); }
+.pk-brand .av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--ic-tile); }
+.pk-brand .av svg { width: 26px; height: 26px; }
+.pk-brand b { display: block; font-size: 14px; letter-spacing: -.02em; }
+.pk-brand small { display: block; font-size: 12px; color: var(--muted); }
+.pk-brand .fl { flex: none; margin-left: auto; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-size: 12.5px; font-weight: 700; }
+.pk-acts { display: grid; grid-template-columns: 1fr 1fr 1.7fr; gap: 6px; }
+.pk-acts span { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.pk-acts span.on { color: var(--text); box-shadow: inset 0 0 0 2px var(--primary-label); }
+.pk-acts svg { width: 14px; height: 14px; flex: none; }
+
