@@ -136,6 +136,25 @@ test('파파이스 두배로데이 핫딜: 확인 목록이 공식 행사 글(/e
   assert.equal(noticePhoto(n, '2026-12-01'), null, '행사가 끝나면 쓰지 않는다');
 });
 
+test('파파이스 사진 (12/01): 8천만 화소 원본 대신 줄인 공식 포스터, 행사 쿠폰도 같은 포스터, 옛 사이트 사진 주소는 쓰지 않는다', async () => {
+  const { noticePhoto } = await import('../src/notice-images.js');
+  const { couponPhoto, brandPhoto, brandMenuPhotos } = await import('../src/product-images.js');
+  const today = '2026-12-01';
+  const n = { brand: '파파이스', title: '루이 통 버거 4,900원 특가', source_url: 'https://popeyes.co.kr/event/74', end_date: '2026-12-06' };
+  assert.equal(noticePhoto(n, today).image, './event-images/popeyes-louis-tong-burger-20261206.webp');
+  assert.equal(noticePhoto(n, '2026-12-07'), null, '행사가 끝나면 쓰지 않는다');
+  for (const menu of ['루이 통 버거', '루이 통 스파이시 버거']) {
+    const p = couponPhoto({ brand: '파파이스', menu, source_url: 'https://popeyes.co.kr/event/74 https://popeyes.co.kr/event', end_date: '2026-12-06' }, today);
+    assert.deepEqual([p.kind, p.url], ['campaign', './event-images/popeyes-louis-tong-burger-20261206.webp'], menu);
+  }
+  const beer = couponPhoto({ brand: '파파이스', menu: '생맥주', source_url: 'https://popeyes.co.kr/event https://popeyes.co.kr/event/73', end_date: '2027-01-31' }, today);
+  assert.equal(beer.url, './event-images/popeyes-draft-beer-20270131.webp');
+  // 행사 포스터가 없는 공지는 같은 메뉴의 공식 사진 (새 저장소 주소)
+  const rel = brandPhoto('파파이스', '루이 통 버거 단품 할인', [], today);
+  assert.match(rel.url, /^https:\/\/storage\.googleapis\.com\/popeyes-homepage\.firebasestorage\.app\/legacy\/file\/menu\/3698713134_KUhOsHpx_/);
+  assert.ok(brandMenuPhotos().filter((p) => p.brand === '파파이스').every((p) => !/popeyes\.co\.kr\/data\//.test(p.url)), '옛 사이트 주소는 사라짐');
+});
+
 test('버튼 목록에서 이번에 못 연 글은 지난 실행에서 기억한 주소로 채운다 — 제목이 지금 목록에 있을 때만 (11/22)', async () => {
   const { mergeKnownPosts } = await import('../src/fetch.js');
   const opened = Object.assign([{ href: 'https://bk.test/event/detail/1815', text: '트머와 세트 4종 1,500원 할인' }], { missed: 1 });

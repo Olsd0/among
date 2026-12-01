@@ -1,4 +1,4 @@
-import { noticePhoto } from './notice-images.js?v=20261121-1';
+import { noticePhoto } from './notice-images.js?v=20261201-1';
 
 // 공식 메뉴 페이지에서 상품과 사진을 직접 확인한 목록.
 // 추가할 때 브랜드, 상품명, 크기/수량, 사진, 출처를 함께 확인하고 npm run sync-web을 실행한다.
@@ -51,6 +51,9 @@ const campaigns = [
   ['미스터피자', /^피치세트$/, '피치세트', 'https://www.mrpizza.co.kr/bbs/board.php?bo_table=event&wr_id=17'],
   ['미스터피자', /^(수퍼데이|프라이데이)프리미엄피자$/, '미피데이', ['https://www.mrpizza.co.kr/bbs/board.php?bo_table=event&wr_id=21', 'https://www.mrpizza.co.kr/bbs/board.php?bo_table=event']],
   ['피자헛', /^vippick세트$/, 'VIP PICK', 'https://www.pizzahut.co.kr/cs/event'],
+  // 12/01 파파이스 행사 쿠폰은 같은 행사 포스터(줄인 사본, notice-images.js)
+  ['파파이스', /^루이통(스파이시)?버거$/, '루이 통 버거 4,900원', ['https://popeyes.co.kr/event/74', 'https://www.popeyes.co.kr/event/74']],
+  ['파파이스', /^생맥주/, '생맥주 올데이 할인', ['https://popeyes.co.kr/event/73', 'https://www.popeyes.co.kr/event/73']],
 ];
 const sourceKey = (value) => {
   try {
@@ -181,6 +184,7 @@ const pji = (n) => `https://imgcdn4.pji.co.kr/pc/img/menu/detail/${n}.png`;
 const mrp = (n) => `https://www.mrpizza.co.kr/data/file/menu/thumb-9fc4b1693dca29b02fae25560268e34c_${n}_283x210.png`;
 const dom = (n) => `https://cdn.dominos.co.kr/admin/upload/goods/${n}.jpg`;
 const sbx = (n) => `https://image.istarbucks.co.kr/upload/store/skuimg/${n}.jpg`;
+const pop = (n) => `https://storage.googleapis.com/popeyes-homepage.firebasestorage.app/legacy/file/menu/${n}`;
 const BRAND_MENUS = [
   ['피자헛', 'https://www.pizzahut.co.kr/menu/pizza', [
     ['수퍼슈프림', ['슈프림'], ph('RPPZ0008')],
@@ -225,8 +229,20 @@ const BRAND_MENUS = [
     ['아메리카노(ICED)', ['아메리카노'], 'https://paikdabang.com/wp-content/uploads/2018/05/ICED-%EC%95%97%EB%A9%94%EB%A6%AC%EC%B9%B4%EB%85%B8-450x588.png'],
     ['원조커피(ICED)', ['원조커피'], 'https://paikdabang.com/wp-content/uploads/2018/05/ICED-%EC%9B%90%EC%A1%B0%EC%BB%A4%ED%94%BC-450x588.png'],
   ]],
-  ['파파이스', 'https://www.popeyes.co.kr/menu', [
-    ['루이 통 버거 콤보', ['루이통버거', '루이 통 버거'], 'https://popeyes.co.kr/data/file/menu/3698713134_7Hhz9Nap_fb92769927520d367602d81aa27ea8df8af23458.png'],
+  // 12/01: 파파이스가 사이트를 옮겨 옛 사진 주소(popeyes.co.kr/data/file/…)가 모두 사라짐 → 공식 메뉴 페이지(popeyes.co.kr/menu)의 새 저장소 주소로 다시 대조
+  ['파파이스', 'https://popeyes.co.kr/menu', [
+    ['루이통버거', ['루이 통 버거', '루이통 버거'], pop('3698713134_KUhOsHpx_d7bd5fb788370f6128f9d3648e438a8523b42a75.png')],
+    ['루이통 스파이시 버거', ['루이 통 스파이시 버거', '루이통스파이시'], pop('3698713134_zUGJtaRB_f64517b8417c3c5ea36ce08e8efa6923e2c94253.png')],
+    ['루이 골든 휠레 버거 콤보', ['골든 휠레', '골든휠레'], pop('3698713134_rLw2XnmG_bf1fd1d1dbbe63b775a025357d043339c3da612f-web.webp')],
+    ['스파이시 치킨 샌드위치 콤보', ['치킨 샌드위치', '치킨샌드위치'], pop('3698713134_OB1Uvxc8_3792ab4e38d3f8c5f994354a504cf750577d8003-web.webp')],
+    ['루이 블랙페퍼 버거', ['블랙페퍼'], pop('3698713134_NHz1iZpB_222893d6c3bcab9f8e1d6cf454756f8b5ced1ab3-web.webp')],
+    ['루이 스모크 치폴레 버거', ['치폴레 버거'], pop('3698713134_BESJ6Taf_4f1b7d0ef34ceb19b7dae5793711f2cb6d3c9863.png')],
+    ['클래식 시그니처 치킨', ['시그니처 치킨', '시그니처치킨'], pop('3698713134_3FKL7Baf_6695ac8b536f121423520d403a5c544657c95397.png')],
+    ['스파이시 시그니처 치킨', ['스파이시 시그니처'], pop('3698713134_mj7BhZOP_11b2d56a4c40f47553e1ce344cb5f4b672531f0b.png')],
+    ['레그 순살 치킨', ['레그 순살', '레그순살'], pop('3698713134_YATbla2X_983f20f9ab6e4241c4aae075472ec25a35d9160e.png')],
+    ['케이준 스파이시 윙', ['케이준 윙', '스파이시 윙'], pop('3698713134_cx8AJQmK_5610286198cac12ff3dd980af00e3d8110580ae6.png')],
+    ['루이 비스킷', ['비스킷'], pop('3698713134_sdRnt4GA_a16b792f364bf572976632fe5c43be8f0b592905-web.webp')],
+    ['딥크런치 에그타르트', ['에그타르트'], pop('3698713134_Vmjz5i1Z_f29ab984e1dafe8336f9abb29e4affbd5d99560c.png')],
   ]],
   ['메가MGC커피', 'https://www.mega-mgccoffee.com/menu/?menu_category1=1&menu_category2=1', [
     ['하우스밀크 라떼', ['하우스밀크라떼'], 'https://img.mega-mgccoffee.com/megahp/manager/upload/menu/20260902203101_1788348661533_weMnhAbV2Q.jpg'],

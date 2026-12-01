@@ -142,7 +142,8 @@ test('같은 공식 행사 글에서 읽은 쿠폰은 그 글의 포스터를 �
   const poster = './event-images/popeyes-double-day-bfweek-20261130.webp';
   const p = { ...base, brand: '파파이스', category: '치킨', discount_type: 'free_item', start_date: kst(-2), end_date: kst(7), official_link: 'https://www.popeyes.co.kr/event' };
   const coupons = [
-    { ...p, id: 'pp1', menu: '루이 블랙페퍼 버거', source_url: 'https://popeyes.co.kr/event/72 https://popeyes.co.kr/event' },
+    // 12/01부터 '루이 블랙페퍼 버거'는 공식 메뉴 사진이 등록돼 상품 사진이 먼저 — 포스터 규칙은 메뉴 사진이 없는 메뉴로 확인
+    { ...p, id: 'pp1', menu: '루이 치킨휠레 버거', source_url: 'https://popeyes.co.kr/event/72 https://popeyes.co.kr/event' },
     { ...p, id: 'pp2', menu: '치킨', source_url: 'https://popeyes.co.kr/event/72' },
     { ...p, id: 'pp3', menu: '레그 순살 치킨', source_url: 'https://www.popeyes.co.kr/event' },
   ];
