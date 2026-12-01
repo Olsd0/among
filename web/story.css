@@ -169,10 +169,12 @@ main.story { max-width: none; padding: 0 0 64px; }
 [data-reveal] .wallet .count { transition: opacity .4s 1.5s; }
 
 /* 그림 3 — 오늘의 핫딜이 천천히 흐른다 (마우스를 올리면 멈춤) */
-.rail { overflow: hidden; margin: 0 -20px; padding: 6px 0 10px; }
-.rail-track { display: flex; gap: 12px; width: max-content; animation: rail 26s linear infinite; }
-.rail:hover .rail-track { animation-play-state: paused; }
-@keyframes rail { to { transform: translateX(-50%); } }
+/* 12/01 소개 개편 3: 핫딜 예시 줄 — 쉬지 않고 흐르던 띠 대신 실제 홈처럼 3초마다 한 장씩(story.js).
+   스크립트가 없거나 움직임 줄이기면 손으로 넘기는 줄 */
+.rail { overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 6px 20px 10px; }
+.rail::-webkit-scrollbar { display: none; }
+.rail.stepping { overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 24px); mask-image: linear-gradient(to right, transparent, #000 24px); } /* 지나간 카드 끝이 왼쪽에 걸쳐 보이지 않게 */
+.rail-track { display: flex; gap: 12px; width: max-content; transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
 .hot { width: 168px; flex: none; background: var(--surface); border-radius: 18px; padding: 10px; box-shadow: var(--lift); }
 .hot .pic { position: relative; height: 92px; border-radius: 12px; background: var(--ic-tile); display: grid; place-items: center; margin-bottom: 9px; }
 .hot .pic svg { width: 64px; height: 64px; }
