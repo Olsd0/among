@@ -1,0 +1,4 @@
+# impeccable 디자인 스킬 실행 파일 (.claude/skills/impeccable, .agents/skills/impeccable)
+# Windows용 .cmd는 CRLF, sh 실행 파일은 LF여야 동작한다 (원본 저장소와 같은 규칙).
+*.cmd text eol=crlf
+**/scripts/impeccable text eol=lf

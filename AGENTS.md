@@ -15,3 +15,9 @@
 보안 점검 요청에는 `.agents/skills/security-audit/SKILL.md`와 `docs/security-audit.md`를 읽고 적용한다.
 보안 질문은 필요한 범위만 검토하고, 전체 감사 요청에서는 해당 절차의 검증 및 보고 단계를 수행한다.
 기존 자동 테스트를 유지한다. 점검 도구 설치만으로 검사가 실행되거나 보안이 보장된 것으로 기록하지 않는다.
+
+## 웹 화면 디자인
+
+`web/` 화면을 새로 만들거나 디자인을 고치는 요청에는 impeccable 스킬을 적용한다.
+Claude Code는 `.claude/skills/impeccable/SKILL.md`, Codex는 `.agents/skills/impeccable/SKILL.md`를 읽고, 운영 원칙은 `docs/design-impeccable.md`를 따른다.
+점검 결과는 참고 자료이며 대표가 확정한 문구·아이콘·카드 구성이 우선한다. 요청 범위 밖의 화면은 점검 결과만으로 고치지 않는다.

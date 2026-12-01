@@ -1,0 +1,305 @@
+{
+  "repository": "https://github.com/pbakaus/impeccable",
+  "commit": "d0a9235405a0e7878f6dc674679806d580fd5d8e",
+  "vendored_at": "2026-12-01",
+  "license": "Apache-2.0",
+  "skill_version": "4.12.1",
+  "engine_version": "0.1.33",
+  "installed_as": {
+    "skill": ".agents/skills/impeccable/",
+    "agents": ".agents/skills/impeccable/agents/"
+  },
+  "not_installed": [
+    "design hook (SessionStart/PostToolUse/Stop)",
+    "impeccable.style 계정 로그인·Pro 규칙",
+    "live 모드 자동 적용 설정"
+  ],
+  "engine_binary": "첫 실행 때 GitHub releases(engine-v0.1.33)에서 ~/.impeccable/bin/ 으로 내려받고 scripts/engine-checksums.txt 의 sha256으로 확인",
+  "upstream_files": [
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "bb3f6d23b1f8025514a62a12b51b47d73e3c9aa9"
+    },
+    {
+      "path": "NOTICE.md",
+      "git_blob_sha1": "03538a22d990f52223c976eba9d80dc1ff9e422f"
+    },
+    {
+      "path": ".agents/skills/impeccable/SKILL.md",
+      "git_blob_sha1": "b079b8ac584c4029c3cf8ef71e026b399cc88d47"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_asset_producer.toml",
+      "git_blob_sha1": "91eeca4cce0e62881149b094e758f814510649c3"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_documenter.toml",
+      "git_blob_sha1": "0c1be0dfad35b4d4c0bea34b63f525590dda44c5"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_finish_reviewer.toml",
+      "git_blob_sha1": "1df7ae22fcf123dbcd04ba2077dc134dc6590145"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml",
+      "git_blob_sha1": "ae18e0742b1d0a2ca0d950407e53c36294ce2af2"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/impeccable_motion_reviewer.toml",
+      "git_blob_sha1": "12c2c483aa54d372bb30e9a9e78edfc646b4e3b8"
+    },
+    {
+      "path": ".agents/skills/impeccable/agents/openai.yaml",
+      "git_blob_sha1": "e86d8a955ee9527dc9acfa70ded41f8c54aea435"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/adapt.md",
+      "git_blob_sha1": "3719b7fd242d1a152c94975bce5a0dca6a964986"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/adapt.native.md",
+      "git_blob_sha1": "435c40a6f416809d88cef92c09f0331c65fddec8"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/android.md",
+      "git_blob_sha1": "32a5cf7ccfd78afe659f10f80cca6bbb3ef7de69"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/animate.md",
+      "git_blob_sha1": "67b29b17ec283febad6d0f2930c180844072c4fe"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/audit.md",
+      "git_blob_sha1": "284f6442326f1296cbb1fce92e51ca8c487cb77e"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/audit.native.md",
+      "git_blob_sha1": "7c3680ca41c3d593623055809b75d13ba91ffd13"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/bolder.md",
+      "git_blob_sha1": "c11a146b502cb46f6d5ad3f11ba0f6ff75c0e4d7"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/clarify.md",
+      "git_blob_sha1": "4506a31c95e02b2ad918367a0ef4461643d51532"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/colorize.md",
+      "git_blob_sha1": "02fa661efac9229d6e869a20ef8ee928d4b986a0"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/component-review.md",
+      "git_blob_sha1": "a3c35c92999ecde66f53c96fb287d8adaa0e17f3"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/craft-floor.md",
+      "git_blob_sha1": "53e42cc76b6c7d7df7a524f550802296294c669e"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/craft.md",
+      "git_blob_sha1": "dbbc9402c07cdab21f2b6eb69279b8435fecfd7f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/critique-rubric.md",
+      "git_blob_sha1": "525c60a3ba8b3edbcbcf1fb0de1104eb8168d2cf"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/critique.md",
+      "git_blob_sha1": "f3393ce2e922002571d540af89ac28a2e83fa033"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/asset-producer.md",
+      "git_blob_sha1": "a7c26afe2ceba0cbcfb7c7092e183b26f0b6af81"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/documenter.md",
+      "git_blob_sha1": "2090bd8b11bd51abd6fa37846404986fc886a1d4"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/finish-reviewer.md",
+      "git_blob_sha1": "ebe8cd18263e3acd8de640081ef444f682504ca7"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md",
+      "git_blob_sha1": "7f2bdb65d1c708e32c56b6dd3c2695208692a901"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/degraded/motion-reviewer.md",
+      "git_blob_sha1": "422b5c0b7effd6ad285a3404989dc907ca4a519c"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/delight.md",
+      "git_blob_sha1": "60a8e83ee48d50901acfa886d3ec4bc72b40ec6f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/distill.md",
+      "git_blob_sha1": "c667ade7a9b1abc7418d4ee983757a61d5d9317d"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/doctor.md",
+      "git_blob_sha1": "79e00980ec015e1bea282eb51e75ace75f1d7842"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/document.md",
+      "git_blob_sha1": "d9300bf2934eeb5197ed7532320664b738617d26"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/extract.md",
+      "git_blob_sha1": "7c9d009c5a573dd15332b4431f6f0044374d25b7"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/foundations.md",
+      "git_blob_sha1": "ce0d376256e20827a697e26932f79294f5d7053a"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/generate.md",
+      "git_blob_sha1": "c8e4625fd46ee25dbe9f9c4d4e485cb8fddfe35f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/harden.md",
+      "git_blob_sha1": "894f06127525ae2d802e4d73c345031e6076a68f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/hooks.md",
+      "git_blob_sha1": "bd2f43f510f944bddc71b61848d4292a352181e9"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/init.md",
+      "git_blob_sha1": "0be86b1c536c32609d5f158c43704bb5d6723c28"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/ios.md",
+      "git_blob_sha1": "c6244dfe32176e5718d86211b7d1eb5601eb0860"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/layout.md",
+      "git_blob_sha1": "aa547c742fc373bc459bdbb7977683441aa48ec0"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/live-setup.md",
+      "git_blob_sha1": "24620f869c77e14f25015a056f6c439749f8a4bb"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/live.md",
+      "git_blob_sha1": "eb41c2df2ea344de8532857e9f2b6ebbd0b841fa"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-operate.md",
+      "git_blob_sha1": "833775ba85f03bf65a4c1b23e39192f7653414e6"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-persuade.md",
+      "git_blob_sha1": "9c152d67064fb8453a7eaa89de20c35fc115b085"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/mode-read.md",
+      "git_blob_sha1": "b30c4c9139e3094bd35c60738decb6109326153f"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work-comp.md",
+      "git_blob_sha1": "7d485498321d27c8097f56b340a7ada3bf54dae9"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work-world.md",
+      "git_blob_sha1": "40196d4a8cb89f3026b27e7a834c5cf8fd34c393"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/new-work.md",
+      "git_blob_sha1": "fe0a8183d00a8ff8861593b66117a6d68f002699"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/onboard.md",
+      "git_blob_sha1": "f53ed67d710adf3e8a29f7ac2bb55ede6abe2d45"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/operate.md",
+      "git_blob_sha1": "524f2c3ae9fa497284e9699f3ca5320cce5d05cf"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/optimize.md",
+      "git_blob_sha1": "a4e55099ff738571c1fc46c66f27b015dc05339e"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/overdrive.md",
+      "git_blob_sha1": "4ac7f17fc7d3a96a08e12d6e915e2108b8fedda5"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/polish.md",
+      "git_blob_sha1": "febfa398009edcc39cbda80d4aad8ba8d008795b"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/quieter.md",
+      "git_blob_sha1": "2c22e505657e0d2674e1334a09008d9a106202ac"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/region-map.md",
+      "git_blob_sha1": "7b7685cf59a7ee8fa9361d4f0b986ec0ba5b48ad"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/routing.md",
+      "git_blob_sha1": "21c12a626e7ef084fa6ed5d03b93b91e3eb122ce"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/shape.md",
+      "git_blob_sha1": "90a74ae813331cbce8fff6beb498ced77970fadf"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/typeset.md",
+      "git_blob_sha1": "9f3dd3edca415dfe64dbfca841543dfb527bbdd2"
+    },
+    {
+      "path": ".agents/skills/impeccable/reference/visualize.md",
+      "git_blob_sha1": "3c84a93878e6150ef409501552acc83bfb13ceca"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/VERSION",
+      "git_blob_sha1": "50140e35363027a0d8ebad45bce7f8d4f3074582"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/command-metadata.json",
+      "git_blob_sha1": "4686bb6deea643493198bff1369bc2958b3909a7"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/data/font-index-failures.json",
+      "git_blob_sha1": "1aca67220413ef163570c75405b444d7a27a32be"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/data/font-index.json",
+      "git_blob_sha1": "9d2029971df232a72ff6584d264c104490521742"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/engine-checksums.txt",
+      "git_blob_sha1": "c5b76fef67dcea367e04505357b93ef6255b6afa"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/impeccable",
+      "git_blob_sha1": "16086b9047568fba26d45f02c123494b4c9a845e"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/impeccable.cmd",
+      "git_blob_sha1": "622a52217e32f42d5ac79fb39ee15d054b1a357a"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-dom.js",
+      "git_blob_sha1": "ef1ca8928111080ddb923da14c7827b7396a9e62"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-ignores.js",
+      "git_blob_sha1": "1a2912e57a3b2b10a0d961b5dfe568253133fe53"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser-session.js",
+      "git_blob_sha1": "6871770720d3dd7a284c545e20b97b613635f36f"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/live-browser.js",
+      "git_blob_sha1": "49e3b94b72a7e6ae4f13eef246eb25c8d62764c5"
+    },
+    {
+      "path": ".agents/skills/impeccable/scripts/modern-screenshot.umd.js",
+      "git_blob_sha1": "a9c5208f6b141d3bafdb8eb843d6fcbdcf23e370"
+    }
+  ],
+  "update_policy": "Review upstream diff, keep LICENSE/NOTICE, update pinned commit and dated update log; do not auto-update."
+}
