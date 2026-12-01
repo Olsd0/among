@@ -197,3 +197,43 @@ test('브랜드 화면 주소 ?brand= — 열면 주소가 붙고, 뒤로 가기
   await page.click('[data-view="all"]');
   assert.equal(new URL(page.url()).searchParams.get('brand'), null, '다른 탭으로 가면 주소에서 브랜드를 지운다');
 });
+
+test('핫딜·공지 사진은 칸을 빈 공간 없이 채운다 — 넓은 배너는 전체 + 흐린 배경, 긴 포스터는 위부터, 공지 상세는 칸 비율을 사진에 맞춤 (12/01)', { timeout: 30000 }, async (t) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  t.after(() => context.close());
+  const nb = { category: '치킨', summary: '', programs: [], related_ids: [], checked_at: now, first_seen: now, status: 'published', start_date: kst(-1), end_date: kst(5) };
+  const news = [
+    { ...nb, id: 'nw', brand: '도미노피자', category: '피자', title: '넓은 배너', image_url: 'https://img.test/fit-wide.png', source_url: 'https://web.dominos.co.kr/event/1' },
+    { ...nb, id: 'nt', brand: '교촌치킨', title: '긴 포스터', image_url: 'https://img.test/fit-tall.png', source_url: 'https://m.kyochon.com/event/1' },
+  ];
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === site.base) return route.continue();
+    if (url.hostname === 'img.test') return route.fulfill({ path: fileURLToPath(new URL('./fixtures/' + url.pathname.slice(1), import.meta.url)), contentType: 'image/png' });
+    if (url.hostname === 'script.google.com') {
+      const json = url.searchParams.get('action') === 'coupons' ? { ok: true, coupons: COUPONS, news, last_checked_at: now } : { ok: true, state: 'idle', last_checked_at: now };
+      return route.fulfill({ status: 200, json, headers: { 'access-control-allow-origin': '*' } });
+    }
+    return route.abort();
+  });
+  const page = await context.newPage();
+  await page.goto(site.base + '/index.html');
+  const wide = page.locator('#hot .rail .hcard', { hasText: '넓은 배너' }).locator('.hot-visual');
+  await wide.locator('img.ph.fit-wide').waitFor();
+  assert.match(await wide.getAttribute('class'), /has-fill/);
+  assert.equal(await wide.locator('img.ph').evaluate((i) => getComputedStyle(i).objectFit), 'contain', '배너 글자는 잘리지 않게');
+  assert.notEqual(await wide.evaluate((v) => getComputedStyle(v, '::before').backgroundImage), 'none', '남는 위아래는 같은 사진을 흐리게');
+  const tall = page.locator('#hot .rail .hcard', { hasText: '긴 포스터' }).locator('img.ph');
+  await page.waitForFunction(() => [...document.querySelectorAll('#hot .rail img.ph')].some((i) => i.classList.contains('fit-tall')));
+  assert.deepEqual(await tall.evaluate((i) => [getComputedStyle(i).objectFit, getComputedStyle(i).objectPosition]), ['cover', '50% 0%']);
+  // 공지 상세: 긴 포스터는 정사각 칸에 위부터 꽉, 넓은 배너는 2.6:1까지 칸을 맞춰 빈 공간 없음
+  for (const [id, ratio, pos] of [['nt', 1, '50% 0%'], ['nw', 2.6, '50% 50%']]) {
+    await page.goto(site.base + '/index.html?n=' + id);
+    const img = page.locator('#newsBody .news-hero img.ph.fit');
+    await img.waitFor();
+    const [w, h, fit, p] = await img.evaluate((i) => { const b = i.getBoundingClientRect(); return [b.width, b.height, getComputedStyle(i).objectFit, getComputedStyle(i).objectPosition]; });
+    assert.ok(Math.abs(w / h - ratio) < 0.05, `${id} 칸 비율 ${w / h}`);
+    assert.deepEqual([fit, p], ['cover', pos], id);
+    assert.match(await page.locator('#newsBody .news-hero').getAttribute('class'), /fitted/);
+  }
+});

@@ -88,3 +88,16 @@
 #newsBody .detail-cta { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; margin: 12px 0 0; }
 #newsBody .detail-cta svg { width: 14px; height: 14px; }
 #newsBody .acts { margin-top: 8px; }
+
+/* 12/01 대표 "핫딜 이미지 크기에 맞춰 비율 조정, 빈 공간 없게" (app.js fitPh)
+   고정 칸: 훨씬 넓은 배너·공식 캡처는 전체를 보이고 위아래는 같은 사진을 흐리게 깔아 채움 / 긴 포스터는 위쪽부터 꽉 채움.
+   상세·쿠폰 칸: 칸 비율을 사진에 맞춤(범위 안) → 범위 밖은 잘라서 채움. */
+.hot-visual.has-fill::before { content: ""; position: absolute; inset: -16px; background: linear-gradient(color-mix(in srgb, var(--surface, #fff) 38%, transparent), color-mix(in srgb, var(--surface, #fff) 38%, transparent)), var(--fill) center / cover no-repeat; filter: blur(18px); }
+.hcard .hot-visual .ph.fit-wide { object-fit: contain; object-position: center; background: transparent; }
+.hcard .hot-visual .ph.fit-tall { object-position: center top; }
+.hot-visual .notice-image-label { z-index: 2; }
+.news-hero.news-notice.has-ph.fitted { height: auto; min-height: 0; }
+.news-hero.has-ph img.ph.fit { height: auto; aspect-ratio: var(--fit-ratio); max-height: min(70vh, 540px); object-fit: cover; object-position: center; }
+.coupon-artwork img.fit { aspect-ratio: var(--fit-ratio); max-height: min(70vh, 480px); object-fit: cover; object-position: center; }
+.stub.campaign-photo img.ph.fit { height: auto; aspect-ratio: var(--fit-ratio); max-height: 92px; object-fit: cover; object-position: center; }
+.news-hero.has-ph img.ph.fit-top, .coupon-artwork img.fit-top, .stub.campaign-photo img.ph.fit-top { object-position: center top; }

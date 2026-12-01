@@ -246,7 +246,10 @@ test('핫딜은 해당 공식 공지 이미지를 보여주고 상세에서 원�
   await hot.click();
   assert.equal(await page.locator('.notice-original').getAttribute('href'), photoUrl);
   assert.match(await page.locator('[data-news-src]').getAttribute('href'), /detail\/1130$/);
-  assert.equal(await page.locator('#newsBody img.ph').evaluate((el) => getComputedStyle(el).objectFit), 'contain');
+  // 12/01 대표 "빈 공간 없게": 상세 칸 비율을 사진에 맞추고 꽉 채운다 (전체 원본은 '공지 이미지 크게 보기')
+  await page.locator('#newsBody img.ph.fit').waitFor();
+  assert.equal(await page.locator('#newsBody img.ph').evaluate((el) => getComputedStyle(el).objectFit), 'cover');
+  assert.match(await page.locator('#newsBody .news-hero').getAttribute('class'), /fitted/);
 });
 
 test('일부 출처가 오래돼도 위쪽 빨간 경고는 없고(11/21 대표 결정) 카드 문구도 없이 최신 핫딜만 추천한다', { timeout: 30000 }, async (t) => {
@@ -408,7 +411,9 @@ test('명일방주 제휴 메뉴와 쉐이크쉑 전 메뉴 쿠폰에 공식 포
       await art.scrollIntoViewIfNeeded();
       assert.ok((await art.locator('img').getAttribute('src')).includes(imageName));
       assert.match(await art.innerText(), /공식 출처/);
-      assert.equal(await art.locator('img').evaluate(el => getComputedStyle(el).objectFit), 'contain');
+      // 12/01: 칸 비율을 사진에 맞춰(정사각 ~ 2.6:1) 빈 공간 없이
+      await art.locator('img.fit').waitFor();
+      assert.equal(await art.locator('img').evaluate(el => getComputedStyle(el).objectFit), 'cover');
     }
     await card.locator('.body').click();
     await card.screenshot({ path: `/tmp/among-coupon-${id}.png` });

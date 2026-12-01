@@ -215,6 +215,7 @@ const phFail = (img) => {
     img.src = fb;
     return;
   }
+  img.closest('.hot-visual')?.classList.remove('has-fill');
   const box = img.closest('.hcard') || img.parentElement;
   if (box) {
     box.classList.remove('has-ph'); box.classList.add('noph');
@@ -227,9 +228,46 @@ const phFail = (img) => {
   }
   img.remove();
 };
-const phCheck = (img) => { if (img.naturalWidth && img.naturalWidth < 80) phFail(img); };
+const phCheck = (img) => { if (img.naturalWidth && img.naturalWidth < 80) phFail(img); else fitPh(img); };
+/**
+ * 12/01 대표 "핫딜 이미지 크기에 맞춰서 비율도 어느 정도 조정, 빈 공간은 없었으면":
+ * · 고정 칸(핫딜 카드·전체 보기 타일·브랜드 행사 배너) — 비율이 비슷하면 칸을 꽉 채우고(긴 포스터는 위쪽 제목부터),
+ *   칸보다 훨씬 넓은 배너·공식 캡처는 글자가 잘리지 않게 전체를 보이고 남는 위아래는 같은 사진을 흐리게 깔아 채운다.
+ * · 공지 상세 사진·쿠폰 상세 행사 사진·쿠폰 칸의 행사 사진 — 칸 비율을 사진에 맞춘다(정해진 범위 안). 범위 밖은 잘라서 채운다.
+ */
+const clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const frameRatio = (el) => {
+  const m = /^\s*([\d.]+)\s*\/\s*([\d.]+)/.exec(getComputedStyle(el).aspectRatio || '');
+  if (m && +m[1] > 0 && +m[2] > 0) return +m[1] / +m[2];
+  const b = el.getBoundingClientRect();
+  return b.width > 0 && b.height > 0 ? b.width / b.height : 4 / 3;
+};
+function fitPh(img) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  if (!w || !h || img.closest('.ph-parts')) return;
+  const r = w / h;
+  const adapt = img.closest('.news-hero.has-ph') || img.closest('.coupon-artwork:not(.parts)') || img.closest('.stub.campaign-photo');
+  if (adapt) {
+    // 상세: 정사각 ~ 2.6:1(공식 배너 2.3~2.6:1은 잘리지 않게), 쿠폰 칸: 0.9 ~ 1.9:1
+    const [lo, hi] = adapt.classList.contains('stub') ? [0.9, 1.9] : [1, 2.6];
+    const ratio = clampN(r, lo, hi);
+    img.style.setProperty('--fit-ratio', ratio.toFixed(3));
+    img.classList.add('fit');
+    img.classList.toggle('fit-top', r < ratio - 0.01);
+    adapt.classList.add('fitted');
+    return;
+  }
+  const frame = img.closest('.hot-visual');
+  if (!frame) return;
+  const k = r / frameRatio(frame);
+  const wide = k > 1.25 || img.classList.contains('official-contain');
+  img.classList.toggle('fit-wide', wide);
+  img.classList.toggle('fit-tall', !wide && k < 0.8);
+  frame.classList.toggle('has-fill', wide);
+  if (wide) frame.style.setProperty('--fill', `url("${img.currentSrc || img.src}")`);
+}
 // load·error는 위로 전달되지 않으므로 캡처 단계에서 한 번에 받는다 (그려지기 전에 등록됨)
-document.addEventListener('load', (e) => { const t = e.target; if (t.tagName !== 'IMG') return; if (t.classList.contains('ph')) phCheck(t); else if (t.classList.contains('logo')) logoCheck(t); }, true);
+document.addEventListener('load', (e) => { const t = e.target; if (t.tagName !== 'IMG') return; if (t.classList.contains('ph')) phCheck(t); else if (t.classList.contains('logo')) logoCheck(t); else if (t.closest('.coupon-artwork')) fitPh(t); }, true);
 document.addEventListener('error', (e) => { const t = e.target; if (t.tagName !== 'IMG') return; if (t.classList.contains('ph')) phFail(t); else if (t.classList.contains('logo')) logoFail(t); }, true);
 
 function fmtChecked(iso) {
