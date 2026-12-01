@@ -54,6 +54,10 @@
 }
 :root[data-theme="dark"] { --primary-label: var(--primary); --primary-soft: #383018; }
 
+/* 12/01 디자인 다듬기 4: 브라우저 기본 표시도 바나나 옐로우로 — 글자를 끌어 선택할 때(진한 글자로 대비 유지), 입력 커서, 체크 상자·라디오 */
+::selection { background: var(--primary); color: var(--primary-ink); }
+:root { caret-color: var(--primary-label); accent-color: var(--primary-label); }
+
 /* Keep both halves legible on the page surface, including an explicitly selected theme. */
 .brand-lockup {
   display: inline-flex;
